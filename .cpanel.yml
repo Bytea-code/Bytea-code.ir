@@ -1,5 +1,6 @@
+
 ---
 deployment:
   tasks:
     - export DEPLOYPATH=/home/byteacod/public_html/
-    - /bin/cp -R index.html app assets $DEPLOYPATH
+    - /bin/cp -R 404.html index.html algorithms app articles auth backend chat devops frontend studio templates videos view "$DEPLOYPATH"
