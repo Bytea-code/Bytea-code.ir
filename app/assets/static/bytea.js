@@ -4,10 +4,16 @@
    -> video archive -> template runner -> index join form
    Data lives separately: data-catalog.js (Aparat) and data-extra.js (publications)
    ============================================================ */
-window.BYTEA_SUPABASE = {
-    url: 'https://srfrzrdfeuprjfzsklxi.supabase.co',
-    key: 'sb_publishable_5jWoi-g_R6d0CGqrDPYugg_kghdZZ8-'
-};
+/* Member auth backend: the Supabase URL/key live in the chat server's .env,
+   not in this file. Pages await BYTEA_SUPABASE_READY before using config. */
+window.BYTEA_SUPABASE = { url: '', key: '' };
+window.MEMBER_API = (location.hostname === 'localhost' || location.hostname === '127.0.0.1')
+    ? 'http://localhost:8788'
+    : 'https://chat.bytea-code.ir';
+window.BYTEA_SUPABASE_READY = fetch(window.MEMBER_API + '/member/config')
+    .then(r => r.ok ? r.json() : Promise.reject(new Error('config ' + r.status)))
+    .then(c => { window.BYTEA_SUPABASE.url = c.url; window.BYTEA_SUPABASE.key = c.key; })
+    .catch(() => { });
 /* Syntax highlighting — single source for the runner, previews and the builder */
 (function (g) {
     'use strict';
@@ -207,6 +213,35 @@ window.BYTEA_SUPABASE = {
     syncThemeLabel();
     syncThemeMeta();
 
+    // Keep the theme in sync across every open bytea page/tab
+    window.addEventListener('storage', (e) => {
+        if (e.key === 'bytea-theme' && e.newValue) {
+            rootEl.setAttribute('data-theme', e.newValue);
+            syncThemeLabel();
+            syncThemeMeta();
+        }
+    });
+
+    // Nav dropdown (مسیرها): click to toggle, close on outside click or Esc
+    const navDrop = document.querySelector('.nav-drop');
+    if (navDrop) {
+        const dropBtn = navDrop.querySelector('.nav-drop-btn');
+        const setDrop = (open) => {
+            navDrop.classList.toggle('open', open);
+            dropBtn.setAttribute('aria-expanded', String(open));
+        };
+        dropBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            setDrop(!navDrop.classList.contains('open'));
+        });
+        document.addEventListener('click', (e) => {
+            if (navDrop.classList.contains('open') && !navDrop.contains(e.target)) setDrop(false);
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && navDrop.classList.contains('open')) { setDrop(false); dropBtn.focus(); }
+        });
+    }
+
     // Loading screen: fade out after load + a safety net for slow JavaScript
     const loader = document.getElementById('bytea-loader');
     if (loader) {
@@ -246,6 +281,131 @@ window.BYTEA_SUPABASE = {
         window.addEventListener('scroll', onScroll, { passive: true });
         onScroll();
     }
+
+    // Floating support orb: a tiny AI helper styled like a code window.
+    // It talks to the bytea-chat server's /api/support endpoint (no login, no history).
+    (function supportOrb() {
+        if (document.getElementById('sup-fab')) return;
+        const logo = document.querySelector('.logo-img');
+        const imgSrc = logo ? logo.src : 'app/assets/img/logo.png';
+        const API = (location.hostname === 'localhost' || location.hostname === '127.0.0.1')
+            ? 'http://localhost:8788'
+            : 'https://chat.bytea-code.ir';
+
+        const fab = document.createElement('button');
+        fab.className = 'sup-fab';
+        fab.id = 'sup-fab';
+        fab.type = 'button';
+        fab.setAttribute('aria-label', 'پشتیبانی آنلاین بایتی');
+        fab.innerHTML = '<img src="' + imgSrc + '" alt=""><span class="sr-only">پشتیبانی</span>';
+
+        const pop = document.createElement('div');
+        pop.className = 'sup-pop';
+        pop.id = 'sup-pop';
+        pop.hidden = true;
+        pop.setAttribute('role', 'dialog');
+        pop.setAttribute('aria-label', 'پشتیبانی آنلاین بایتی');
+        pop.innerHTML =
+            '<div class="sup-top"><span class="sup-dots"><i></i><i></i><i></i></span><span class="sup-title">support@bytea: ~/help</span>' +
+            '<button type="button" class="sup-close" aria-label="بستن پشتیبانی"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' +
+            '<div class="sup-log" id="sup-log"></div>' +
+            '<p class="sup-hint">پشتیبانی هوش مصنوعی — پاسخ‌ها ممکن است محدود باشند. برای پشتیبانی انسانی: <a href="mailto:contact@bytea-code.ir">contact@bytea-code.ir</a></p>' +
+            '<form class="sup-inrow" id="sup-form"><input id="sup-input" type="text" placeholder="سؤالت را بنویس…" autocomplete="off" aria-label="پیام پشتیبانی"><button type="submit" class="sup-send" id="sup-send">ارسال</button></form>';
+
+        document.body.appendChild(fab);
+        document.body.appendChild(pop);
+
+        const log = pop.querySelector('#sup-log');
+        const form = pop.querySelector('#sup-form');
+        const input = pop.querySelector('#sup-input');
+        const sendBtn = pop.querySelector('#sup-send');
+        let history = [];
+        let busy = false;
+        let opened = false;
+
+        const add = (who, text) => {
+            const m = document.createElement('div');
+            m.className = 'sup-msg ' + (who === 'me' ? 'me' : 'bot');
+            const ln = document.createElement('span');
+            ln.className = 'ln';
+            ln.textContent = who === 'me' ? 'you@bytea ~ %' : 'support@bytea ~ %';
+            const body = document.createElement('span');
+            body.textContent = text;
+            m.appendChild(ln);
+            m.appendChild(body);
+            log.appendChild(m);
+            log.scrollTop = log.scrollHeight;
+            return m;
+        };
+
+        const open = () => {
+            pop.hidden = false;
+            fab.hidden = true;
+            if (!opened) {
+                opened = true;
+                add('bot', 'سلام! من پشتیبانی بایتی هستم. سؤالت دربارهٔ سایت، مسیرها یا عضویت را بپرس.');
+            }
+            input.focus();
+        };
+        const close = () => {
+            pop.hidden = true;
+            fab.hidden = false;
+        };
+        fab.addEventListener('click', open);
+        pop.querySelector('.sup-close').addEventListener('click', close);
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && !pop.hidden) close();
+        });
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const text = input.value.trim();
+            if (!text || busy) return;
+            input.value = '';
+            add('me', text);
+            history.push({ role: 'user', content: text });
+            busy = true;
+            sendBtn.disabled = true;
+            const bubble = add('bot', '…');
+            try {
+                const res = await fetch(API + '/api/support?stream=1', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ messages: history.slice(-12) })
+                });
+                if (!res.ok) throw new Error('bad response');
+                const reader = res.body.getReader();
+                const dec = new TextDecoder();
+                let buf = '', full = '';
+                const bodyEl = bubble.lastChild;
+                for (;;) {
+                    const { done, value } = await reader.read();
+                    if (done) break;
+                    buf += dec.decode(value, { stream: true });
+                    let i;
+                    while ((i = buf.indexOf('\n')) >= 0) {
+                        const line = buf.slice(0, i).trim();
+                        buf = buf.slice(i + 1);
+                        if (!line.startsWith('data:')) continue;
+                        const data = line.slice(5).trim();
+                        if (data === '[DONE]') break;
+                        try {
+                            const j = JSON.parse(data);
+                            if (j.delta) { full += j.delta; bodyEl.textContent = full; log.scrollTop = log.scrollHeight; }
+                            if (j.error) { full = full || 'خطا در ارتباط'; bodyEl.textContent = full; }
+                        } catch (err) { /* keep parsing */ }
+                    }
+                }
+                if (!full) bodyEl.textContent = 'پاسخی نیامد؛ دوباره تلاش کن.';
+                else history.push({ role: 'assistant', content: full });
+            } catch (err) {
+                bubble.lastChild.textContent = 'اتصال به پشتیبانی برقرار نشد؛ بعداً تلاش کن یا ایمیل بزن: contact@bytea-code.ir';
+            }
+            busy = false;
+            sendBtn.disabled = false;
+            input.focus();
+        });
+    })();
 
     // Slogan marquee like a news ticker: continuous with no gap at any width
     const stripTrack = document.querySelector('.strip-track');
@@ -378,11 +538,11 @@ window.BYTEA_SUPABASE = {
         const list = document.querySelector('.article-list');
         if (list && arts.length) {
             const base = list.querySelectorAll('.article-row').length;
-            list.insertAdjacentHTML('beforeend', arts.map((a, i) => articleRow(a, base + i + 1, 'view.html?type=article&path=' + path + '&id=' + encodeURIComponent(a.id))).join(''));
+            list.insertAdjacentHTML('beforeend', arts.map((a, i) => articleRow(a, base + i + 1, '/view/?type=article&path=' + path + '&id=' + encodeURIComponent(a.id))).join(''));
         }
         const grid = document.querySelector('.tpl-grid');
         if (grid && tpls.length) {
-            grid.insertAdjacentHTML('beforeend', tpls.map((t) => tplCard(t, 'view.html?type=template&path=' + path + '&id=' + encodeURIComponent(t.id))).join(''));
+            grid.insertAdjacentHTML('beforeend', tpls.map((t) => tplCard(t, '/view/?type=template&path=' + path + '&id=' + encodeURIComponent(t.id))).join(''));
         }
         document.querySelectorAll('.meta-chip').forEach((chip) => {
             const i = chip.querySelector('i');
@@ -969,7 +1129,8 @@ window.BYTEA_SUPABASE = {
             link.title = 'ورود به پنل ' + name;
         });
     }
-    update();
+    // config (Supabase URL) loads async from the member backend now
+    (window.BYTEA_SUPABASE_READY || Promise.resolve()).then(update);
     // Back/forward restores the page from bfcache with the old DOM, so re-check the session on every show
     window.addEventListener('pageshow', (e) => { if (e.persisted) update(); });
 })();

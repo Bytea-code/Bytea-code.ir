@@ -1,0 +1,19 @@
+{
+  "name": "bytea-chat",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "bytea chat bot (test version, not linked to the main site)",
+  "scripts": {
+    "start": "node server/index.mjs"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cookie-parser": "^1.4.6",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "jsonwebtoken": "^9.0.2",
+    "mysql2": "^3.11.0",
+    "nodemailer": "^6.9.14"
+  }
+}

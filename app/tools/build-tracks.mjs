@@ -4,7 +4,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..');
+const RROOT = path.resolve(ROOT, '..');
 const out = (p, s) => { const f = path.join(ROOT, p); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, s); console.log('✓ ' + p); };
+const outRoot = (p, s) => { const f = path.join(RROOT, p); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, s); console.log('✓ /' + p); };
+/* Old URL -> clean URL redirect stub (GitHub Pages has no rewrite rules) */
+const stub = (p, to) => out(p, `<!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=${to}"><link rel="canonical" href="${to}"><title>بایتی</title></head><body><p>این صفحه منتقل شد؛ اگر باز نشد <a href="${to}این‌جا</a> را بزنید.</p></body></html>`);
 const fa = (n) => String(n).replace(/\d/g, (d) => '۰۱۳۴۵۶۷۸۹'[d]);
 const CATALOG = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets/static/data-catalog.js'), 'utf8')
     .replace(/^[\s\S]*?window\.APARAT_CATALOG = /, '').replace(/;\s*$/, ''));
@@ -23,12 +27,12 @@ const PATHS = [
         lead: 'از اولین دیو تا کامپوننت قابل تست؛ مسیری که با HTML و CSS ساخت‌یافته شروع می‌شود، با JavaScript مدرن جان می‌گیرد و با React و مدیریت وضعیت به پروژهٔ واقعی می‌رسد.',
         feature: { title: 'شروع مسیر فرانت: از اولین دیو تا اولین کامپوننت', desc: 'نقشهٔ راه مسیر فرانت‌اند بایتی؛ چه چیزی به چه دردی می‌خورد و از کجا شروع کنیم.', duration: '۰۴:۱۲' },
         roadmap: [
-            { title: 'HTML را یاد بگیر؛ اسکلت هر صفحه', desc: 'تگ‌ها، ساختار سند، هدینگ‌ها، لینک، تصویر و فرم مقدماتی. هدف: بتوانی یک صفحهٔ سادهٔ معنایی بنویسی.', links: [{ t: 'ویدیوهای فرانت‌اند', href: 'videos.html#path=frontend' }] },
-            { title: 'CSS را تمام کن؛ ظاهر و چیدمان', desc: 'رنگ، فونت، باکس‌مدل، Flexbox و Grid و ریسپانسیو. هدف: هر چیدمانی را بدون حدس‌زدن بسازی.', links: [{ t: 'مقالهٔ Grid یا Flexbox', href: 'articles/frontend/grid-vs-flexbox.html' }, { t: 'ویدیوهای فرانت‌اند', href: 'videos.html#path=frontend' }] },
-            { title: 'JavaScript را شروع کن؛ جانِ صفحه', desc: 'متغیر، تابع، شرط، حلقه، DOM و رویدادها. هدف: صفحه‌ات به کلیک و تایپ کاربر جواب بدهد.', links: [{ t: 'ویدیوهای فرانت‌اند', href: 'videos.html#path=frontend' }] },
-            { title: 'یک فرم دسترس‌پذیر بساز', desc: 'برچسب واقعی، اعلام خطا و مدیریت فوکوس؛ فرم اولین چیزی است که یک کاربر واقعی لمس می‌کند.', links: [{ t: 'مقالهٔ فرم دسترس‌پذیر', href: 'articles/frontend/accessible-forms.html' }] },
-            { title: 'با قالب‌های آماده تمرین کن', desc: 'کد آماده را اجرا کن، بخوان و تغییر بده؛ بهترین راه تبدیل دانش به مهارت.', links: [{ t: 'قالب کارت ورود', href: 'templates/frontend/glass-login.html' }, { t: 'قالب ناوبری چسبان', href: 'templates/frontend/sticky-nav.html' }] },
-            { title: 'React و پروژهٔ پایانی', desc: 'کامپوننت و مدیریت وضعیت را یاد بگیر و یک سایت شخصی کامل بساز؛ پروژه را به‌عنوان تسک هفتگی در پنل تحویل بده.', links: [{ t: 'مقالهٔ وضعیت در React', href: 'articles/frontend/react-state.html' }, { t: 'ورود به پنل و تحویل پروژه', href: '../auth/auth.html' }] }
+            { title: 'HTML را یاد بگیر؛ اسکلت هر صفحه', desc: 'تگ‌ها، ساختار سند، هدینگ‌ها، لینک، تصویر و فرم مقدماتی. هدف: بتوانی یک صفحهٔ سادهٔ معنایی بنویسی.', links: [{ t: 'ویدیوهای فرانت‌اند', href: '/videos/#path=frontend' }] },
+            { title: 'CSS را تمام کن؛ ظاهر و چیدمان', desc: 'رنگ، فونت، باکس‌مدل، Flexbox و Grid و ریسپانسیو. هدف: هر چیدمانی را بدون حدس‌زدن بسازی.', links: [{ t: 'مقالهٔ Grid یا Flexbox', href: '/articles/frontend/grid-vs-flexbox/' }, { t: 'ویدیوهای فرانت‌اند', href: '/videos/#path=frontend' }] },
+            { title: 'JavaScript را شروع کن؛ جانِ صفحه', desc: 'متغیر، تابع، شرط، حلقه، DOM و رویدادها. هدف: صفحه‌ات به کلیک و تایپ کاربر جواب بدهد.', links: [{ t: 'ویدیوهای فرانت‌اند', href: '/videos/#path=frontend' }] },
+            { title: 'یک فرم دسترس‌پذیر بساز', desc: 'برچسب واقعی، اعلام خطا و مدیریت فوکوس؛ فرم اولین چیزی است که یک کاربر واقعی لمس می‌کند.', links: [{ t: 'مقالهٔ فرم دسترس‌پذیر', href: '/articles/frontend/accessible-forms/' }] },
+            { title: 'با قالب‌های آماده تمرین کن', desc: 'کد آماده را اجرا کن، بخوان و تغییر بده؛ بهترین راه تبدیل دانش به مهارت.', links: [{ t: 'قالب کارت ورود', href: '/templates/frontend/glass-login/' }, { t: 'قالب ناوبری چسبان', href: '/templates/frontend/sticky-nav/' }] },
+            { title: 'React و پروژهٔ پایانی', desc: 'کامپوننت و مدیریت وضعیت را یاد بگیر و یک سایت شخصی کامل بساز؛ پروژه را به‌عنوان تسک هفتگی در پنل تحویل بده.', links: [{ t: 'مقالهٔ وضعیت در React', href: '/articles/frontend/react-state/' }, { t: 'ورود به پنل و تحویل پروژه', href: '/auth/' }] }
         ],
         articles: [
             {
@@ -250,12 +254,12 @@ const PATHS = [
         lead: 'APIهایی که دوام می‌آورند؛ از Node.js و الگوهای طراحی تا مدل‌سازی پایگاه‌داده و احراز هویت. اینجا یاد می‌گیری سمت سرور را مثل یک محصول نگه‌داری‌پذیر بسازی.',
         feature: { title: 'طراحی API روی کاغذ، قبل از اولین خط کد', desc: 'منابع، فعل‌ها و کدهای وضعیت؛ جلسهٔ طراحی که خروجی‌اش یک قرارداد خوانا است.', duration: '۰۷:۴۰' },
         roadmap: [
-            { title: 'Node.js و HTTP؛ سمت سرور را بشناس', desc: 'درخواست/پاسخ، متدها، کدهای وضعیت و اولین سرور ساده. هدف: بفهمی مرورگر و سرور چگونه حرف می‌زنند.', links: [{ t: 'ویدیوهای بک‌اند', href: 'videos.html#path=backend' }] },
-            { title: 'یک REST API تمیز طراحی کن', desc: 'منابع اسم باشند و فعل‌ها HTTP؛ قرارداد را قبل از کد بنویس تا شش ماه بعد هم خوانا بماند.', links: [{ t: 'مقالهٔ طراحی API', href: 'articles/backend/rest-api-design.html' }] },
-            { title: 'پایگاه‌داده و ایندکس', desc: 'جدول، کوئری و ایندکس؛ اول اندازه بگیر، بعد بهینه کن. هدف: داده‌ات سریع و درست بماند.', links: [{ t: 'مقالهٔ ایندکس پایگاه‌داده', href: 'articles/backend/db-indexes.html' }, { t: 'ویدیوهای بک‌اند', href: 'videos.html#path=backend' }] },
-            { title: 'احراز هویت با JWT', desc: 'توکن، انقضا و بررسی امضا؛ سه اشتباه رایج را یاد بگیر تا امنیت را سوراخ نکنی.', links: [{ t: 'مقالهٔ JWT', href: 'articles/backend/jwt-auth.html' }] },
-            { title: 'کد آمادهٔ سرور را اجرا و تحلیل کن', desc: 'router با اعتبارسنجی و اتصال امن PDO؛ خروجی مورد انتظار سرور را قدم‌به‌قدم ببین.', links: [{ t: 'قالب مسیر Express', href: 'templates/backend/express-route.html' }, { t: 'قالب اتصال PDO', href: 'templates/backend/pdo-connect.html' }] },
-            { title: 'پروژهٔ پایانی: API کامل با احراز هویت', desc: 'یک API تسک با دیتابیس و ورود بساز و در پنل به‌عنوان تسک هفتگی تحویل بده.', links: [{ t: 'ورود به پنل و تحویل پروژه', href: '../auth/auth.html' }] }
+            { title: 'Node.js و HTTP؛ سمت سرور را بشناس', desc: 'درخواست/پاسخ، متدها، کدهای وضعیت و اولین سرور ساده. هدف: بفهمی مرورگر و سرور چگونه حرف می‌زنند.', links: [{ t: 'ویدیوهای بک‌اند', href: '/videos/#path=backend' }] },
+            { title: 'یک REST API تمیز طراحی کن', desc: 'منابع اسم باشند و فعل‌ها HTTP؛ قرارداد را قبل از کد بنویس تا شش ماه بعد هم خوانا بماند.', links: [{ t: 'مقالهٔ طراحی API', href: '/articles/backend/rest-api-design/' }] },
+            { title: 'پایگاه‌داده و ایندکس', desc: 'جدول، کوئری و ایندکس؛ اول اندازه بگیر، بعد بهینه کن. هدف: داده‌ات سریع و درست بماند.', links: [{ t: 'مقالهٔ ایندکس پایگاه‌داده', href: '/articles/backend/db-indexes/' }, { t: 'ویدیوهای بک‌اند', href: '/videos/#path=backend' }] },
+            { title: 'احراز هویت با JWT', desc: 'توکن، انقضا و بررسی امضا؛ سه اشتباه رایج را یاد بگیر تا امنیت را سوراخ نکنی.', links: [{ t: 'مقالهٔ JWT', href: '/articles/backend/jwt-auth/' }] },
+            { title: 'کد آمادهٔ سرور را اجرا و تحلیل کن', desc: 'router با اعتبارسنجی و اتصال امن PDO؛ خروجی مورد انتظار سرور را قدم‌به‌قدم ببین.', links: [{ t: 'قالب مسیر Express', href: '/templates/backend/express-route/' }, { t: 'قالب اتصال PDO', href: '/templates/backend/pdo-connect/' }] },
+            { title: 'پروژهٔ پایانی: API کامل با احراز هویت', desc: 'یک API تسک با دیتابیس و ورود بساز و در پنل به‌عنوان تسک هفتگی تحویل بده.', links: [{ t: 'ورود به پنل و تحویل پروژه', href: '/auth/' }] }
         ],
         articles: [
             {
@@ -405,12 +409,12 @@ try {
         lead: 'فکر کردن قبل از تایپ کردن؛ ساختمان داده‌های پرکاربرد، تحلیل پیچیدگی و تمرین‌های حل مسئلهٔ گروهی. مسیری که به تو «چرا»ی هر راه‌حل را یاد می‌دهد.',
         feature: { title: 'پیچیدگی را با چشم ببین: رشد تابع‌ها روی نمودار', desc: 'چرا حلقهٔ تودرتو دشمن پنهان است؟ رسم زندهٔ O(n)، O(n log n) و O(n²).', duration: '۰۶:۵۲' },
         roadmap: [
-            { title: 'پیچیدگی زمانی؛ قبل از تایپ فکر کن', desc: 'O(1) تا O(n²) را با چشم ببین؛ بفهم چرا حلقهٔ تودرتو روی دادهٔ بزرگ دشمن است.', links: [{ t: 'مقالهٔ پیچیدگی زمانی', href: 'articles/algorithms/big-o.html' }, { t: 'ویدیوهای الگوریتم', href: 'videos.html#path=algorithms' }] },
-            { title: 'هش‌مپ؛ معاوضهٔ حافظه با زمان', desc: 'Map و object، جستجوی O(1) و تله‌های برخورد؛ مسئلهٔ two-sum را از O(n²) به O(n) برسان.', links: [{ t: 'مقالهٔ هش‌مپ', href: 'articles/algorithms/hashmap.html' }] },
-            { title: 'بازگشتی فکر کردن', desc: 'حالت پایه، قدم کوچک‌تر و ترکیب؛ سه سؤالی که قبل از نوشتن هر تابع بازگشتی باید جواب بدهی.', links: [{ t: 'مقالهٔ بازگشت', href: 'articles/algorithms/recursion.html' }] },
-            { title: 'الگوریتم را زنده ببین', desc: 'quicksort و جستجوی دودویی را قدم‌به‌قدم اجرا کن تا اجرای الگوریتم در headت جا بیفتد.', links: [{ t: 'ویژوالایزر QuickSort', href: 'templates/algorithms/quicksort-visual.html' }, { t: 'جستجوی دودویی', href: 'templates/algorithms/binary-search.html' }] },
-            { title: 'تمرین گروهی حل مسئله', desc: 'در جلسات گروهی، مسئله را بلند فکر کن و راه‌حل دیگران را نقد کن؛ سریع‌ترین راه رشد.', links: [{ t: 'ویدیوهای الگوریتم', href: 'videos.html#path=algorithms' }] },
-            { title: 'چالش هفتگی پنل', desc: 'هر هفته یک چالش جدید در پنل ابلاغ می‌شود؛ حل کن، تحویل بده و بازخورد منتور را بگیر.', links: [{ t: 'ورود به پنل', href: '../auth/auth.html' }] }
+            { title: 'پیچیدگی زمانی؛ قبل از تایپ فکر کن', desc: 'O(1) تا O(n²) را با چشم ببین؛ بفهم چرا حلقهٔ تودرتو روی دادهٔ بزرگ دشمن است.', links: [{ t: 'مقالهٔ پیچیدگی زمانی', href: '/articles/algorithms/big-o/' }, { t: 'ویدیوهای الگوریتم', href: '/videos/#path=algorithms' }] },
+            { title: 'هش‌مپ؛ معاوضهٔ حافظه با زمان', desc: 'Map و object، جستجوی O(1) و تله‌های برخورد؛ مسئلهٔ two-sum را از O(n²) به O(n) برسان.', links: [{ t: 'مقالهٔ هش‌مپ', href: '/articles/algorithms/hashmap/' }] },
+            { title: 'بازگشتی فکر کردن', desc: 'حالت پایه، قدم کوچک‌تر و ترکیب؛ سه سؤالی که قبل از نوشتن هر تابع بازگشتی باید جواب بدهی.', links: [{ t: 'مقالهٔ بازگشت', href: '/articles/algorithms/recursion/' }] },
+            { title: 'الگوریتم را زنده ببین', desc: 'quicksort و جستجوی دودویی را قدم‌به‌قدم اجرا کن تا اجرای الگوریتم در headت جا بیفتد.', links: [{ t: 'ویژوالایزر QuickSort', href: '/templates/algorithms/quicksort-visual/' }, { t: 'جستجوی دودویی', href: '/templates/algorithms/binary-search/' }] },
+            { title: 'تمرین گروهی حل مسئله', desc: 'در جلسات گروهی، مسئله را بلند فکر کن و راه‌حل دیگران را نقد کن؛ سریع‌ترین راه رشد.', links: [{ t: 'ویدیوهای الگوریتم', href: '/videos/#path=algorithms' }] },
+            { title: 'چالش هفتگی پنل', desc: 'هر هفته یک چالش جدید در پنل ابلاغ می‌شود؛ حل کن، تحویل بده و بازخورد منتور را بگیر.', links: [{ t: 'ورود به پنل', href: '/auth/' }] }
         ],
         articles: [
             {
@@ -619,12 +623,12 @@ try {
         lead: 'کدت را به دست کاربر برسان؛ Git و کار تیمی، تست خودکار و کیفیت کد، و CI/CD با داکر. مسیری که فاصلهٔ «روی ماشین من کار می‌کند» تا production را پر می‌کند.',
         feature: { title: 'Git تیمی بدون ترس: برنچ، ری‌بیس و نجات کامیت', desc: 'گردش کار روزانهٔ یک تیم کوچک و ابزارهای نجات وقتی چیزی خراب می‌شود.', duration: '۰۸:۴۷' },
         roadmap: [
-            { title: 'Git و کار تیمی بدون ترس', desc: 'برنچ کوچک، پیام کامیت درست، ری‌بیس و سه ابزار نجات؛ گردش کار روزانهٔ یک تیم.', links: [{ t: 'مقالهٔ Git تیمی', href: 'articles/devops/git-team.html' }, { t: 'ویدیوهای دواپس', href: 'videos.html#path=devops' }] },
-            { title: 'تست خودکار؛ هرم تست', desc: 'واحد زیاد، یکپارچه متوسط، سرتاسر کم؛ اولین تست معنادار را روی تابعی بنویس که دیروز باگ داشت.', links: [{ t: 'مقالهٔ هرم تست', href: 'articles/devops/testing-pyramid.html' }] },
-            { title: 'CI/CD با GitHub Actions', desc: 'هر پوش لینت و تست شود و main خودکار مستقر؛ اصل شکست سریع را در خط لوله رعایت کن.', links: [{ t: 'مقالهٔ CI/CD', href: 'articles/devops/ci-cd.html' }] },
-            { title: 'قالب‌های آمادهٔ خط لوله و داکر', desc: 'ورک‌فلو CI و Dockerfile چندمرحله‌ای را بردار، بخوان و برای پروژهٔ خودت شخصی‌سازی کن.', links: [{ t: 'قالب ورک‌فلو CI', href: 'templates/devops/ci-workflow.html' }, { t: 'قالب Dockerfile', href: 'templates/devops/dockerfile.html' }] },
-            { title: 'انتشار واقعی؛ مثل خود بایتی', desc: 'پروژه‌ات را روی GitHub Pages منتشر کن؛ همین سایتی که می‌بینی، بدون بک‌اند و با همین روش منتشر شده است.', links: [{ t: 'ویدیوهای دواپس', href: 'videos.html#path=devops' }] },
-            { title: 'پروژهٔ پایانی: خط لولهٔ کامل', desc: 'برای یک مخزن واقعی CI راه بینداز و خروجی سبز را به‌عنوان تسک هفتگی در پنل تحویل بده.', links: [{ t: 'ورود به پنل و تحویل پروژه', href: '../auth/auth.html' }] }
+            { title: 'Git و کار تیمی بدون ترس', desc: 'برنچ کوچک، پیام کامیت درست، ری‌بیس و سه ابزار نجات؛ گردش کار روزانهٔ یک تیم.', links: [{ t: 'مقالهٔ Git تیمی', href: '/articles/devops/git-team/' }, { t: 'ویدیوهای دواپس', href: '/videos/#path=devops' }] },
+            { title: 'تست خودکار؛ هرم تست', desc: 'واحد زیاد، یکپارچه متوسط، سرتاسر کم؛ اولین تست معنادار را روی تابعی بنویس که دیروز باگ داشت.', links: [{ t: 'مقالهٔ هرم تست', href: '/articles/devops/testing-pyramid/' }] },
+            { title: 'CI/CD با GitHub Actions', desc: 'هر پوش لینت و تست شود و main خودکار مستقر؛ اصل شکست سریع را در خط لوله رعایت کن.', links: [{ t: 'مقالهٔ CI/CD', href: '/articles/devops/ci-cd/' }] },
+            { title: 'قالب‌های آمادهٔ خط لوله و داکر', desc: 'ورک‌فلو CI و Dockerfile چندمرحله‌ای را بردار، بخوان و برای پروژهٔ خودت شخصی‌سازی کن.', links: [{ t: 'قالب ورک‌فلو CI', href: '/templates/devops/ci-workflow/' }, { t: 'قالب Dockerfile', href: '/templates/devops/dockerfile/' }] },
+            { title: 'انتشار واقعی؛ مثل خود بایتی', desc: 'پروژه‌ات را روی GitHub Pages منتشر کن؛ همین سایتی که می‌بینی، بدون بک‌اند و با همین روش منتشر شده است.', links: [{ t: 'ویدیوهای دواپس', href: '/videos/#path=devops' }] },
+            { title: 'پروژهٔ پایانی: خط لولهٔ کامل', desc: 'برای یک مخزن واقعی CI راه بینداز و خروجی سبز را به‌عنوان تسک هفتگی در پنل تحویل بده.', links: [{ t: 'ورود به پنل و تحویل پروژه', href: '/auth/' }] }
         ],
         articles: [
             {
@@ -795,8 +799,11 @@ ${extra.map((c) => `<link rel="stylesheet" href="${base}assets/style/${c}">`).jo
 }
 
 function nav(base, bodyAttr = '') {
-    const home = base + '../';
-    const links = [['#about', 'درباره'], ['#tracks', 'مسیرها'], ['#events', 'رویدادها'], ['#mentors', 'منتورها'], ['#faq', 'پرسش‌ها']];
+    const tracks = [['frontend', 'فرانت‌اند', '--path-frontend'], ['backend', 'بک‌اند', '--path-backend'], ['algorithms', 'الگوریتم', '--path-algorithms'], ['devops', 'دِوآپس', '--path-devops']];
+    const chatUrl = 'https://chat.bytea-code.ir';
+    const dropItems = tracks.map(([f, t, v]) => `<a href="/${f}/"><i class="nd-dot" style="background:var(${v})"></i>${t}</a>`).join('\n                        ')
+        + `\n                        <span class="nd-sep"></span>
+                        <a href="/videos/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2" y="5" width="14" height="14" rx="3"/><path d="m16 10 6-3v10l-6-3"/></svg>آرشیو ویدیوها</a>`;
     return `
 <body${bodyAttr}>
 <div class="bytea-loader" id="bytea-loader" aria-hidden="true">
@@ -812,51 +819,62 @@ function nav(base, bodyAttr = '') {
 
 <header class="nav">
     <div class="wrap nav-in">
-        <a href="${home}index.html" class="logo" aria-label="بایتی">
+        <a href="/" class="logo" aria-label="بایتی">
             <img class="logo-img" src="${base}assets/img/logo.png" alt="بایتی">
             <span class="logo-text"><b>bytea</b><small>انجمن کدنویسی</small></span>
         </a>
         <nav class="nav-links" aria-label="ناوبری اصلی">
-            ${links.map(([h, t]) => `<a href="${home}index.html${h}">${t}</a>`).join('\n            ')}
+            <a href="/">خانه</a>
+            <a href="${chatUrl}" class="nav-chat">بایتی‌چت</a>
+            <div class="nav-drop">
+                <button type="button" class="nav-drop-btn" aria-expanded="false" aria-haspopup="true">مسیرها
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                </button>
+                <div class="nav-drop-menu">
+                        ${dropItems}
+                </div>
+            </div>
         </nav>
         <div class="nav-cta">
-            <a href="${base}auth/auth.html" class="btn btn-ink" data-auth-link>ورود اعضا</a>
+            <a href="/auth/" class="btn btn-ink" data-auth-link>ورود اعضا</a>
             <button class="burger" aria-label="منو" aria-expanded="false" aria-controls="mobileMenu"><span></span><span></span><span></span></button>
         </div>
     </div>
     <div class="mobile-menu" id="mobileMenu">
         <div class="wrap">
-            ${links.map(([h, t]) => `<a href="${home}index.html${h}">${t}</a>`).join('\n            ')}
-            <a href="${base}auth/auth.html" class="btn btn-ink" data-auth-link>ورود اعضا</a>
+            <a href="/">خانه</a>
+            <a href="${chatUrl}">بایتی‌چت</a>
+            ${tracks.map(([f, t]) => `<a href="/${f}/">${t}</a>`).join('\n            ')}
+            <a href="/videos/">آرشیو ویدیوها</a>
+            <a href="/auth/" class="btn btn-ink" data-auth-link>ورود اعضا</a>
         </div>
     </div>
 </header>`;
 }
 
 function footer(base) {
-    const home = base + '../';
     return `
 <footer>
     <div class="wrap">
         <div class="foot-grid">
             <div class="foot-brand">
-                <a href="${home}index.html" class="logo"><img class="logo-img" src="${base}assets/img/logo.png" alt="بایتی"><span class="logo-text"><b>bytea</b><small>انجمن کدنویسی</small></span></a>
+                <a href="/" class="logo"><img class="logo-img" src="${base}assets/img/logo.png" alt="بایتی"><span class="logo-text"><b>bytea</b><small>انجمن کدنویسی</small></span></a>
                 <p>انجمن باز کدنویسی و آموزش برنامه‌نویسی. کد را با هم می‌نویسیم، با هم می‌خوانیم و با هم بهتر می‌کنیم.</p>
             </div>
             <div class="foot-col">
                 <h4>مسیرها</h4>
-                ${PATHS.map((p) => `<a href="${base}tracks/${p.slug}.html">${p.name}</a>`).join('\n                ')}
+                ${PATHS.map((p) => `<a href="/${p.slug}/">${p.name}</a>`).join('\n                ')}
             </div>
             <div class="foot-col">
                 <h4>یادگیری</h4>
-                <a href="${base}tracks/videos.html">آرشیو ویدیوها</a>
-                <a href="${home}index.html#tracks">نقشهٔ مسیرها</a>
-                <a href="${home}index.html#faq">پرسش‌های متداول</a>
+                <a href="/videos/">آرشیو ویدیوها</a>
+                <a href="/#tracks">نقشهٔ مسیرها</a>
+                <a href="/#faq">پرسش‌های متداول</a>
             </div>
             <div class="foot-col">
                 <h4>انجمن</h4>
-                <a href="${home}index.html#about">دربارهٔ ما</a>
-                <a href="${home}index.html#mentors">منتورها</a>
+                <a href="/#about">دربارهٔ ما</a>
+                <a href="/#mentors">منتورها</a>
                 <a class="foot-mail" href="mailto:contact@bytea-code.ir">contact@bytea-code.ir</a>
             </div>
         </div>
@@ -905,7 +923,7 @@ function roadmapSection(p) {
 
 /* ---------- Track page ---------- */
 function pathPage(p) {
-    const base = '../';
+    const base = '../app/';
     const feat = (CATALOG[p.slug] || [])[0];
     const tplCards = p.templates.map((t) => {
         const ext = { html: 'html', css: 'css', js: 'js', php: 'php', yaml: 'yml', docker: 'Dockerfile' }[t.lang] || t.lang;
@@ -936,7 +954,7 @@ function pathPage(p) {
                             <span class="tpl-tag ${t.runnable ? 'run' : 'server'}">${t.runnable ? 'قابل اجرا در مرورگر' : 'اجرای سمت سرور'}</span>
                         </div>
                         <div class="tpl-foot">
-                            <a href="templates/${p.slug}/${t.slug}.html">باز کردن و اجرا ${ICONS.arrow}</a>
+                            <a href="/templates/${p.slug}/${t.slug}/">باز کردن و اجرا ${ICONS.arrow}</a>
                             <span>${t.runnable ? 'Run + Preview + Console' : 'کد + خروجی سرور'}</span>
                         </div>
                     </div>
@@ -944,7 +962,7 @@ function pathPage(p) {
     }).join('');
 
     const rows = p.articles.map((a, i) => `
-                <a class="article-row" href="articles/${p.slug}/${a.slug}.html" data-reveal data-delay="${i * 70}">
+                <a class="article-row" href="/articles/${p.slug}/${a.slug}/" data-reveal data-delay="${i * 70}">
                     <span class="article-no">${fa(i + 1).padStart(2, '۰')}</span>
                     <span class="article-main">
                         <h3>${esc(a.title)}</h3>
@@ -961,7 +979,7 @@ function pathPage(p) {
 <main>
     <section class="path-hero" data-no="${p.no}" style="--path:var(${p.token})">
         <div class="wrap">
-            ${crumb([{ t: 'خانه', href: base + '../index.html' }, { t: 'مسیرها', href: base + '../index.html#tracks' }, { t: p.name }])}
+            ${crumb([{ t: 'خانه', href: '/' }, { t: 'مسیرها', href: '/#tracks' }, { t: p.name }])}
             <div class="path-head">
                 <span class="eyebrow">${p.en}</span>
                 <h1>مسیر <span>${p.name}</span></h1>
@@ -999,9 +1017,9 @@ ${roadmapSection(p)}
                     <h2>ویدیوهای مسیر ${p.name}</h2>
                     <p>یک ویدیوی نمونه این‌جا می‌بینی؛ آرشیو کامل همهٔ مسیرها یک‌جا است.</p>
                 </div>
-                <a class="sec-link" href="videos.html#path=${p.slug}">آرشیو کامل ویدیوها ${ICONS.arrow}</a>
+                <a class="sec-link" href="/videos/#path=${p.slug}">آرشیو کامل ویدیوها ${ICONS.arrow}</a>
             </div>
-            <a class="video-feature" href="videos.html#path=${p.slug}" data-reveal>
+            <a class="video-feature" href="/videos/#path=${p.slug}" data-reveal>
                 <div class="poster live">
                     ${feat && feat.poster ? `<img class="poster-img" src="${esc(feat.poster)}" alt="" loading="lazy">` : ''}
                     <span class="poster-tag">ویدیوی نمونهٔ مسیر · آپارات</span>
@@ -1040,7 +1058,7 @@ ${footer(base)}
 
 /* ---------- Article page ---------- */
 function articlePage(p, a, idx) {
-    const base = '../../../';
+    const base = '../../../app/';
     const body = a.blocks.map((b) => {
         if (b.h2) return `<h2>${esc(b.h2)}</h2>`;
         if (b.p) return `<p>${esc(b.p)}</p>`;
@@ -1055,7 +1073,7 @@ function articlePage(p, a, idx) {
 <main style="--path:var(${p.token})">
     <section class="article-hero">
         <div class="wrap">
-            ${crumb([{ t: 'خانه', href: base + '../index.html' }, { t: p.name, href: '../../' + p.slug + '.html' }, { t: 'مقاله' }])}
+            ${crumb([{ t: 'خانه', href: '/' }, { t: p.name, href: '/' + p.slug + '/' }, { t: 'مقاله' }])}
             <span class="path-tag">${p.name}</span>
             <h1>${esc(a.title)}</h1>
             <div class="article-byline">
@@ -1068,8 +1086,8 @@ function articlePage(p, a, idx) {
     <div class="wrap">
         <article class="prose">${body}</article>
         <nav class="article-nav" aria-label="مقاله‌های مسیر">
-            ${prev ? `<a href="${prev.slug}.html"><small>مقالهٔ قبلی</small><b>${esc(prev.title)}</b></a>` : `<a href="../../${p.slug}.html"><small>بازگشت</small><b>صفحهٔ مسیر ${p.name}</b></a>`}
-            ${next ? `<a class="next" href="${next.slug}.html"><small>مقالهٔ بعدی</small><b>${esc(next.title)}</b></a>` : `<a class="next" href="../../videos.html#path=${p.slug}"><small>ادامهٔ مسیر</small><b>ویدیوهای ${p.name}</b></a>`}
+            ${prev ? `<a href="${prev.slug}/"><small>مقالهٔ قبلی</small><b>${esc(prev.title)}</b></a>` : `<a href="/${p.slug}/"><small>بازگشت</small><b>صفحهٔ مسیر ${p.name}</b></a>`}
+            ${next ? `<a class="next" href="${next.slug}/"><small>مقالهٔ بعدی</small><b>${esc(next.title)}</b></a>` : `<a class="next" href="/videos/#path=${p.slug}"><small>ادامهٔ مسیر</small><b>ویدیوهای ${p.name}</b></a>`}
         </nav>
     </div>
 </main>
@@ -1080,7 +1098,7 @@ ${footer(base)}
 
 /* ---------- Template page ---------- */
 function templatePage(p, t) {
-    const base = '../../../';
+    const base = '../../../app/';
     const payload = JSON.stringify({ slug: t.slug, lang: t.lang, runnable: t.runnable, code: t.code, expected: t.expected || [] }).replace(/</g, '\\u003c');
     const outputCol = t.runnable ? `
             <div class="runner-col">
@@ -1104,7 +1122,7 @@ function templatePage(p, t) {
 <main style="--path:var(${p.token})">
     <div class="wrap">
         <div class="tpl-hero">
-            ${crumb([{ t: 'خانه', href: base + '../index.html' }, { t: p.name, href: '../../' + p.slug + '.html' }, { t: 'قالب آماده' }])}
+            ${crumb([{ t: 'خانه', href: '/' }, { t: p.name, href: '/' + p.slug + '/' }, { t: 'قالب آماده' }])}
             <h1>${esc(t.title)}</h1>
             <p class="desc">${esc(t.desc)}</p>
             <div class="tpl-badges">
@@ -1149,12 +1167,12 @@ ${footer(base)}
 
 /* ---------- Video archive ---------- */
 function videosPage() {
-    const base = '../';
+    const base = '../app/';
     return head(base, 'آرشیو ویدیوها — بایتی', 'همهٔ ویدیوهای آموزشی همهٔ مسیرهای بایتی در یک آرشیو واحد با فیلتر مسیر.') + nav(base) + `
 <main>
     <section class="tpl-hero" style="--path:var(--amber)">
         <div class="wrap">
-            ${crumb([{ t: 'خانه', href: base + '../index.html' }, { t: 'مسیرها', href: base + '../index.html#tracks' }, { t: 'آرشیو ویدیو' }])}
+            ${crumb([{ t: 'خانه', href: '/' }, { t: 'مسیرها', href: '/#tracks' }, { t: 'آرشیو ویدیو' }])}
             <span class="eyebrow">video archive</span>
             <h1>آرشیو ویدیوهای بایتی</h1>
             <p class="desc">همهٔ ضبط‌های همهٔ مسیرها در یک صفحه؛ با فیلتر مسیر یا جستجو، فقط چیزی را ببین که لازم داری. ورود از صفحهٔ هر مسیر، آرشیو را همان‌جا فیلترشده باز می‌کند.</p>
@@ -1194,9 +1212,17 @@ ${footer(base)}
 
 /* ---------- Generation ---------- */
 for (const p of PATHS) {
-    out(`tracks/${p.slug}.html`, pathPage(p));
-    p.articles.forEach((a, i) => out(`tracks/articles/${p.slug}/${a.slug}.html`, articlePage(p, a, i)));
-    p.templates.forEach((t) => out(`tracks/templates/${p.slug}/${t.slug}.html`, templatePage(p, t)));
+    outRoot(`${p.slug}/index.html`, pathPage(p));
+    stub(`tracks/${p.slug}.html`, `/${p.slug}/`);
+    p.articles.forEach((a, i) => {
+        outRoot(`articles/${p.slug}/${a.slug}/index.html`, articlePage(p, a, i));
+        stub(`tracks/articles/${p.slug}/${a.slug}.html`, `/articles/${p.slug}/${a.slug}/`);
+    });
+    p.templates.forEach((t) => {
+        outRoot(`templates/${p.slug}/${t.slug}/index.html`, templatePage(p, t));
+        stub(`tracks/templates/${p.slug}/${t.slug}.html`, `/templates/${p.slug}/${t.slug}/`);
+    });
 }
-out('tracks/videos.html', videosPage());
+outRoot('videos/index.html', videosPage());
+stub('tracks/videos.html', '/videos/');
 console.log('همهٔ صفحات مسیر ساخته شدند.');

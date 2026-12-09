@@ -1,0 +1,19 @@
+# Secrets — never commit
+.env
+.env.*
+!.env.example
+
+# Old test chat page (holds a real API key in relay.mjs)
+chat-test/
+
+# Node
+node_modules/
+
+# Local databases
+*.db
+*.db-wal
+*.db-shm
+
+# Logs / temp
+*.log
+.DS_Store

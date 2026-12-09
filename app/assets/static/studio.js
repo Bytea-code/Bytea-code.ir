@@ -24,8 +24,13 @@
     let sharedToken = '';
 
     /* ---------- Access gate: admins only, even via a direct URL ---------- */
-    const deny = (denied) => location.replace('../auth/auth.html?next=studio' + (denied ? '&denied=1' : ''));
-    if (!window.supabase || !window.BYTEA_SUPABASE) {
+    const deny = (denied) => location.replace('/auth/?next=studio' + (denied ? '&denied=1' : ''));
+    if (!window.supabase) {
+        document.getElementById('gate-text').textContent = 'سامانه ورود در دسترس نیست؛ صفحه را دوباره بارگذاری کن.';
+        return;
+    }
+    await (window.BYTEA_SUPABASE_READY || Promise.resolve());
+    if (!window.BYTEA_SUPABASE.url) {
         document.getElementById('gate-text').textContent = 'سامانه ورود در دسترس نیست؛ صفحه را دوباره بارگذاری کن.';
         return;
     }

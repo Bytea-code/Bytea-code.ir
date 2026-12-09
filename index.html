@@ -47,15 +47,25 @@
             </a>
 
             <nav class="nav-links" aria-label="ناوبری اصلی">
-                <a href="#about">درباره</a>
-                <a href="#tracks">مسیرها</a>
-                <a href="#events">رویدادها</a>
-                <a href="#mentors">منتورها</a>
-                <a href="#faq">پرسش‌ها</a>
+                <a href="#">خانه</a>
+                <a href="https://chat.bytea-code.ir" class="nav-chat">بایتی‌چت</a>
+                <div class="nav-drop">
+                    <button type="button" class="nav-drop-btn" aria-expanded="false" aria-haspopup="true">مسیرها
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                    </button>
+                    <div class="nav-drop-menu">
+                        <a href="/frontend/"><i class="nd-dot" style="background:var(--path-frontend)"></i>فرانت‌اند</a>
+                        <a href="/backend/"><i class="nd-dot" style="background:var(--path-backend)"></i>بک‌اند</a>
+                        <a href="/algorithms/"><i class="nd-dot" style="background:var(--path-algorithms)"></i>الگوریتم</a>
+                        <a href="/devops/"><i class="nd-dot" style="background:var(--path-devops)"></i>دِوآپس</a>
+                        <span class="nd-sep"></span>
+                        <a href="/videos/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2" y="5" width="14" height="14" rx="3"/><path d="m16 10 6-3v10l-6-3"/></svg>آرشیو ویدیوها</a>
+                    </div>
+                </div>
             </nav>
 
             <div class="nav-cta">
-                <a href="app/auth/auth.html" class="btn btn-ink" data-auth-link>ورود اعضا</a>
+                <a href="/auth/" class="btn btn-ink" data-auth-link>ورود اعضا</a>
                 <button class="burger" aria-label="منو" aria-expanded="false" aria-controls="mobileMenu">
                     <span></span><span></span><span></span>
                 </button>
@@ -64,12 +74,14 @@
 
         <div class="mobile-menu" id="mobileMenu">
             <div class="wrap">
-                <a href="#about">درباره</a>
-                <a href="#tracks">مسیرها</a>
-                <a href="#events">رویدادها</a>
-                <a href="#mentors">منتورها</a>
-                <a href="#faq">پرسش‌ها</a>
-                <a href="app/auth/auth.html" class="btn btn-ink" data-auth-link>ورود اعضا</a>
+                <a href="#">خانه</a>
+                <a href="https://chat.bytea-code.ir">بایتی‌چت</a>
+                <a href="/frontend/">فرانت‌اند</a>
+                <a href="/backend/">بک‌اند</a>
+                <a href="/algorithms/">الگوریتم</a>
+                <a href="/devops/">دِوآپس</a>
+                <a href="/videos/">آرشیو ویدیوها</a>
+                <a href="/auth/" class="btn btn-ink" data-auth-link>ورود اعضا</a>
             </div>
         </div>
     </header>
@@ -220,7 +232,7 @@
                 <article class="track" data-reveal data-delay="0">
                     <div class="track-top">
                         <div>
-                            <h3><a href="app/tracks/frontend.html">فرانت‌اند</a></h3>
+                            <h3><a href="/frontend/">فرانت‌اند</a></h3>
                             <p style="font-size:.85rem;color:var(--muted);margin-top:.2rem">از اولین دیو تا کامپوننت
                                 قابل تست</p>
                         </div>
@@ -231,13 +243,13 @@
                         <li>JavaScript مدرن و ماژول‌ها</li>
                         <li>React و مدیریت وضعیت</li>
                     </ul>
-                    <div class="track-foot"><a href="app/tracks/frontend.html">ورود به مسیر ←</a><span>۲۴ ساعت</span></div>
+                    <div class="track-foot"><a href="/frontend/">ورود به مسیر ←</a><span>۲۴ ساعت</span></div>
                 </article>
 
                 <article class="track" data-reveal data-delay="80">
                     <div class="track-top">
                         <div>
-                            <h3><a href="app/tracks/backend.html">بک‌اند</a></h3>
+                            <h3><a href="/backend/">بک‌اند</a></h3>
                             <p style="font-size:.85rem;color:var(--muted);margin-top:.2rem">APIهایی که دوام می‌آورند</p>
                         </div>
                         <span class="track-no">۰۲</span>
@@ -247,13 +259,13 @@
                         <li>پایگاه‌داده و مدل‌سازی</li>
                         <li>احراز هویت و امنیت پایه</li>
                     </ul>
-                    <div class="track-foot"><a href="app/tracks/backend.html">ورود به مسیر ←</a><span>۳۰ ساعت</span></div>
+                    <div class="track-foot"><a href="/backend/">ورود به مسیر ←</a><span>۳۰ ساعت</span></div>
                 </article>
 
                 <article class="track" data-reveal data-delay="0">
                     <div class="track-top">
                         <div>
-                            <h3><a href="app/tracks/algorithms.html">الگوریتم و داده</a></h3>
+                            <h3><a href="/algorithms/">الگوریتم و داده</a></h3>
                             <p style="font-size:.85rem;color:var(--muted);margin-top:.2rem">فکر کردن قبل از تایپ کردن
                             </p>
                         </div>
@@ -264,13 +276,13 @@
                         <li>تحلیل پیچیدگی</li>
                         <li>تمرین‌های حل مسئلهٔ گروهی</li>
                     </ul>
-                    <div class="track-foot"><a href="app/tracks/algorithms.html">ورود به مسیر ←</a><span>۲۰ ساعت</span></div>
+                    <div class="track-foot"><a href="/algorithms/">ورود به مسیر ←</a><span>۲۰ ساعت</span></div>
                 </article>
 
                 <article class="track" data-reveal data-delay="80">
                     <div class="track-top">
                         <div>
-                            <h3><a href="app/tracks/devops.html">ابزار و دواپس</a></h3>
+                            <h3><a href="/devops/">ابزار و دواپس</a></h3>
                             <p style="font-size:.85rem;color:var(--muted);margin-top:.2rem">کدت را به دست کاربر برسان
                             </p>
                         </div>
@@ -281,7 +293,7 @@
                         <li>تست خودکار و کیفیت کد</li>
                         <li>CI/CD و داکر</li>
                     </ul>
-                    <div class="track-foot"><a href="app/tracks/devops.html">ورود به مسیر ←</a><span>۱۸ ساعت</span></div>
+                    <div class="track-foot"><a href="/devops/">ورود به مسیر ←</a><span>۱۸ ساعت</span></div>
                 </article>
             </div>
         </div>
@@ -391,14 +403,14 @@
                     <p>نگران نباش؛ این مسیر دقیقاً برای کسی ساخته شده که هیچ‌چیز از کدنویسی نمی‌داند. از صفرِ صفر شروع
                         می‌کنی و هر قدم کوتاه است و ویدیو و تمرین دارد؛ فقط به‌ترتیب زیر جلو برو:</p>
                     <ol class="faq-steps">
-                        <li>به <a href="app/tracks/frontend.html#roadmap">نقشهٔ راه مسیر فرانت‌اند</a> برو و قدم ۱ یعنی HTML را شروع کن.</li>
+                        <li>به <a href="/frontend/#roadmap">نقشهٔ راه مسیر فرانت‌اند</a> برو و قدم ۱ یعنی HTML را شروع کن.</li>
                         <li>هر قدم را با ویدیوها، مقاله‌ها و قالب‌های آمادهٔ همان مسیر جلو ببر.
                             <div class="faq-sub">
                                 <span class="faq-sub-head">اگر علاقه‌مند شدی</span>
                                 <ol class="faq-substeps">
                                     <li>در <a href="#join">فرم عضویت</a> نام و آیدی شبکه‌ات (ترجیحاً شاد) را ثبت کن.</li>
                                     <li>منتورها با تو ارتباط می‌گیرند و پس از آن، حساب کاربری‌ات ساخته می‌شود.</li>
-                                    <li>با نام کاربری و رمزی که منتور می‌دهد، از <a href="app/auth/auth.html">صفحهٔ ورود</a> وارد پنل شو.</li>
+                                    <li>با نام کاربری و رمزی که منتور می‌دهد، از <a href="/auth/">صفحهٔ ورود</a> وارد پنل شو.</li>
                                 </ol>
                             </div>
                         </li>
@@ -503,7 +515,7 @@
                 <div class="foot-col">
                     <h4>یادگیری</h4>
                     <a href="#tracks">مسیرها</a>
-                    <a href="app/tracks/videos.html">آرشیو ویدیوها</a>
+                    <a href="/videos/">آرشیو ویدیوها</a>
                     <a href="#faq">پرسش‌های متداول</a>
                 </div>
 

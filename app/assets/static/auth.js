@@ -1,5 +1,16 @@
-const SUPABASE_URL = window.BYTEA_SUPABASE.url;
-const SUPABASE_KEY = window.BYTEA_SUPABASE.key;
+/* Member auth runs through the bytea-chat backend (credentials never go to
+   Supabase from the browser). The backend holds the URL/key in its .env. */
+const MEMBER_API = window.MEMBER_API || 'https://chat.bytea-code.ir';
+async function memberBackend(path, body) {
+    const res = await fetch(MEMBER_API + path, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+    });
+    let data = null;
+    try { data = await res.json(); } catch (e) { }
+    return { ok: res.ok, status: res.status, data: data || {} };
+}
 
 let db;
 let currentUser = null;
@@ -324,7 +335,9 @@ async function initializeApp() {
     }
 
     try {
-        db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        await window.BYTEA_SUPABASE_READY;
+        if (!window.BYTEA_SUPABASE.url) throw new Error('no config');
+        db = window.supabase.createClient(window.BYTEA_SUPABASE.url, window.BYTEA_SUPABASE.key);
         setConnectionStatus('سامانه ورود آماده است', 'online');
 
         const { data: { session }, error: sessionError } = await db.auth.getSession();
@@ -435,7 +448,7 @@ function showDashboard() {
                         })));
                     }
                 } catch (e) { }
-                location.replace('../tracks/studio.html?via=auth' + frag);
+                location.replace('/studio/?via=auth' + frag);
             })();
             return;
         }
@@ -519,22 +532,16 @@ async function handleLogin(event) {
     setButtonLoading(loginButton, true, 'در حال بررسی اطلاعات...');
 
     try {
-        const { data: authData, error: authError } = await db.auth.signInWithPassword({
-            email,
-            password: pass
-        });
-
-        if (authError) {
-            console.error('خطای Auth:', authError.message);
-            const info = getLoginErrorMessage(authError);
-            showAuthMessage(info.message, 'error', info.title);
-            if (/invalid login credentials/i.test(authError.message || '')) usernameField.setAttribute('aria-invalid', 'true');
-            passwordField.setAttribute('aria-invalid', 'true');
-            passwordField.focus();
-            return;
+        const r = await memberBackend('/member/login', { email, password: pass });
+        if (!r.ok || !r.data.session) {
+            const err = new Error(r.status === 429 ? 'too many requests rate limit' : 'Invalid login credentials');
+            err.status = r.status;
+            throw err;
         }
+        const sess = await db.auth.setSession(r.data.session);
+        if (sess.error || !sess.data.user) throw new Error('Invalid login credentials');
 
-        const authUser = authData.user;
+        const authUser = sess.data.user;
         const { data: profileData, error: profileError } = await db
             .from('profiles')
             .select('role, username')
@@ -603,12 +610,16 @@ async function changeMemberPassword() {
     const newPass = document.getElementById('member-new-pass').value;
     if (!newPass || newPass.length < 6) return byteaAlert('رمز عبور جدید باید حداقل ۶ کاراکتر باشد.', { type: 'warning', slot: '#slot-member-profile' });
 
-    const { error } = await db.auth.updateUser({ password: newPass });
-    if (!error) {
+    const { data: { session } } = await db.auth.getSession();
+    if (!session) return byteaAlert('نشست تو منقضی شده؛ دوباره وارد شو.', { type: 'error', slot: '#slot-member-profile', title: 'تغییر رمز ناموفق' });
+
+    const r = await memberBackend('/member/password-change', { accessToken: session.access_token, newPassword: newPass });
+    if (r.ok) {
+        await db.auth.setSession(r.data.session || { access_token: session.access_token, refresh_token: session.refresh_token });
         byteaAlert('رمز عبور با موفقیت بروزرسانی شد.', { type: 'success', slot: '#slot-member-profile' });
         document.getElementById('member-new-pass').value = '';
     } else {
-        byteaAlert('خطا در تغییر رمز: ' + error.message, { type: 'error', slot: '#slot-member-profile', title: 'تغییر رمز ناموفق' });
+        byteaAlert(r.status === 401 ? 'نشست تو منقضی شده؛ دوباره وارد شو.' : 'تغییر رمز ناموفق بود؛ کمی بعد دوباره تلاش کن.', { type: 'error', slot: '#slot-member-profile', title: 'تغییر رمز ناموفق' });
     }
 }
 
@@ -646,24 +657,21 @@ async function handleSendOTP() {
     setOtpSendBusy(true);
 
     try {
-        const { error } = await db.auth.signInWithOtp({
-            email,
-            options: { shouldCreateUser: false }
-        });
-
-        if (error) {
-            const rawMessage = error.message || '';
-            const rateLimited = /security purposes|once every|after \d+ seconds|rate limit|too many requests/i.test(rawMessage);
-            if (rateLimited) {
-                // The server says the previous code is still active; resume the countdown from there
-                const match = rawMessage.match(/after (\d+) seconds/i);
-                startOtpCooldown(match ? Math.max(1, parseInt(match[1], 10)) : OTP_COOLDOWN_SECONDS);
-                try { sessionStorage.setItem(OTP_EMAIL_KEY, email); } catch (e) { }
-                document.getElementById('otp-destination').textContent = email;
-                document.getElementById('otp-verify-section').classList.remove('hidden');
-                showAuthMessage(getOtpSendErrorMessage(error), 'warning', 'کد قبلی هنوز فعال است');
+        const r = await memberBackend('/member/otp-send', { email });
+        if (r.status === 429) {
+            // the backend enforces the same cooldown; resume the local countdown
+            startOtpCooldown(OTP_COOLDOWN_SECONDS);
+            try { sessionStorage.setItem(OTP_EMAIL_KEY, email); } catch (e) { }
+            document.getElementById('otp-destination').textContent = email;
+            document.getElementById('otp-verify-section').classList.remove('hidden');
+            showAuthMessage(getOtpSendErrorMessage({ message: 'rate limit too many requests' }), 'warning', 'کد قبلی هنوز فعال است');
+            return;
+        }
+        if (!r.ok) {
+            if (r.data.error === 'email-not-registered') {
+                showAuthMessage('ایمیلی با این نام کاربری ثبت نشده؛ اول از مدیر انجمن حساب بگیر یا با رمز وارد شو.', 'warning', 'حسابی پیدا نشد');
             } else {
-                showAuthMessage(getOtpSendErrorMessage(error), 'error', 'ارسال کد ناموفق');
+                showAuthMessage(getOtpSendErrorMessage({ message: r.data.error || 'server error' }), 'error', 'ارسال کد ناموفق');
             }
             return;
         }
@@ -732,8 +740,13 @@ async function handleVerifyOTP() {
     setButtonLoading(verifyButton, true, 'در حال تأیید...');
 
     try {
-        const { error } = await db.auth.verifyOtp({ email, token, type: 'email' });
-        if (error) throw error;
+        const r = await memberBackend('/member/otp-verify', { email, token });
+        if (!r.ok || !r.data.session) {
+            const err = new Error(r.status === 429 ? 'too many requests rate limit' : (r.status >= 500 ? 'server error' : 'invalid token expired'));
+            err.status = r.status;
+            throw err;
+        }
+        await db.auth.setSession(r.data.session);
 
         clearOtpCooldown();
         showAuthMessage('کد تأیید شد. در حال ورود به پنل...', 'success');
@@ -892,31 +905,22 @@ async function createNewUser() {
     const email = usernameInput.includes('@') ? usernameInput : `${usernameInput}@nova.local`;
 
     try {
-        // 2. Send the credentials to the Auth system
-        const { data: authData, error: authError } = await db.auth.signUp({
-            email: email,
-            password: password,
-            options: {
-                data: { username: usernameInput, role: role, job_title: jobTitle }
-            }
+        // 2. Ask the member backend to create the account (it verifies the caller is an admin)
+        const { data: { session } } = await db.auth.getSession();
+        if (!session) return byteaAlert('نشست تو منقضی شده؛ دوباره وارد شو.', { type: 'error', slot: '#slot-create-user', title: 'ساخت حساب ناموفق' });
+
+        const r = await memberBackend('/member/admin-create-user', {
+            accessToken: session.access_token,
+            email,
+            password,
+            username: usernameInput,
+            role: role,
+            job_title: jobTitle
         });
 
-        if (authError) return byteaAlert('خطا در ایجاد کاربر: ' + authError.message, { type: 'error', slot: '#slot-create-user', title: 'ساخت حساب ناموفق' });
-
-        // 3. Insert directly into the profiles table
-        if (authData && authData.user) {
-            const { error: profileError } = await db
-                .from('profiles')
-                .insert({
-                    id: authData.user.id,
-                    username: usernameInput,
-                    role: role,
-                    job_title: jobTitle
-                });
-
-            if (profileError) {
-                console.error('خطا در ثبت جدول پروفایل:', profileError);
-            }
+        if (!r.ok) {
+            const why = r.status === 403 ? 'مجوز مدیر نداری.' : r.status === 429 ? 'تعداد تلاش زیاد است؛ بعداً دوباره تلاش کن.' : 'سمت سرور ساخته نشد.';
+            return byteaAlert('خطا در ایجاد کاربر: ' + why, { type: 'error', slot: '#slot-create-user', title: 'ساخت حساب ناموفق' });
         }
 
         byteaAlert(`حساب "${usernameInput}" با موفقیت ایجاد شد.`, { type: 'success', slot: '#slot-create-user' });

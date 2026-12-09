@@ -12,7 +12,13 @@ const MIME = { html: 'text/html; charset=utf-8', css: 'text/css', js: 'text/java
 http.createServer((req, res) => {
     let p = decodeURIComponent((req.url || '/').split('?')[0]);
     if (p.endsWith('/')) p += 'index.html';
-    const file = path.join(ROOT, p);
+    const file0 = path.join(ROOT, p);
+    // GitHub Pages style: /frontend and /frontend/ both resolve to /frontend/index.html
+    let file = file0;
+    if (!fs.existsSync(file0) || fs.statSync(file0).isDirectory()) {
+        const idx = path.join(file0, 'index.html');
+        if (fs.existsSync(idx)) file = idx;
+    }
     const norm = file.split('\\').join('/');
     if (!norm.startsWith(ROOT) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
         // Like GitHub Pages: serve the custom 404 page for any unknown path
